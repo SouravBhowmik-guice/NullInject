@@ -199,4 +199,4 @@ export interface ShieldResponse {
   - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
   - Strict `Content-Security-Policy`
 - **No Unsafe Rendering:** Zero usage of `dangerouslySetInnerHTML`, `eval`, or `new Function`.
-- **Log Hygiene:** Never persist raw user PII into Firestore or in-memory logs; store only redacted/masked prompt previews.
+- **Log Hygiene:** Persist decision metadata only. Do not store prompt text or model-generated explanations in Firestore or in-memory logs; the public logs feed returns a whitelist of metadata fields.

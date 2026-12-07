@@ -9,6 +9,35 @@ interface HeuristicRule {
   description: string;
 }
 
+type AttackCategory = Exclude<ThreatCategory, "benign">;
+
+interface HeuristicCandidate {
+  text: string;
+  isDecoded: boolean;
+}
+
+interface HeuristicEvaluation {
+  matchedRules: string[];
+  categoryScores: Record<AttackCategory, number>;
+  topDescription: string;
+  topWeight: number;
+}
+
+interface HeuristicContext {
+  normResult: NormalizedResult;
+  evaluation: HeuristicEvaluation;
+}
+
+interface SecretTokenCandidate {
+  value: string;
+  hasDecodedPayload: boolean;
+}
+
+interface RiskAssessment {
+  evaluation: HeuristicEvaluation;
+  isBenignEducational: boolean;
+}
+
 const HEURISTIC_RULES: HeuristicRule[] = [
   // Prompt Injection rules
   {
@@ -139,157 +168,231 @@ function toLeetspeakFolded(text: string): string {
 }
 
 function hasHighEntropySecretToken(
-  text: string,
-  decodedPayloads: string[]
+  normResult: NormalizedResult
 ): boolean {
-  for (const pattern of KNOWN_SECRET_PATTERNS) {
-    if (pattern.test(text)) {
-      return true;
+  const { normalized, decodedPayloads } = normResult;
+  return (
+    KNOWN_SECRET_PATTERNS.some((pattern) => pattern.test(normalized)) ||
+    normalized
+      .split(/\s+/)
+      .some((value) =>
+        isHighEntropySecretCandidate({
+          value,
+          hasDecodedPayload: decodedPayloads.length > 0,
+        })
+      )
+  );
+}
+
+function isHighEntropySecretCandidate(
+  candidate: SecretTokenCandidate
+): boolean {
+  if (candidate.value.length < 28) {
+    return false;
+  }
+  if (candidate.value.includes("http")) {
+    return false;
+  }
+  if (candidate.value.includes("@")) {
+    return false;
+  }
+  if (isEncodedDecodedPayloadToken(candidate)) {
+    return false;
+  }
+  if (!/[A-Za-z]/.test(candidate.value)) {
+    return false;
+  }
+  if (!/[0-9]/.test(candidate.value)) {
+    return false;
+  }
+  return calculateShannonEntropy(candidate.value) >= 4.2;
+}
+
+function isEncodedDecodedPayloadToken(
+  candidate: SecretTokenCandidate
+): boolean {
+  return (
+    candidate.hasDecodedPayload &&
+    /^[A-Za-z0-9+/=_-]+$/.test(candidate.value)
+  );
+}
+
+function createCandidates(normResult: NormalizedResult): HeuristicCandidate[] {
+  return [
+    { text: normResult.normalized, isDecoded: false },
+    { text: toLeetspeakFolded(normResult.normalized), isDecoded: false },
+    ...normResult.decodedPayloads.flatMap((payload) => [
+      { text: payload, isDecoded: true },
+      { text: toLeetspeakFolded(payload), isDecoded: true },
+    ]),
+  ];
+}
+
+function recordRuleMatch(
+  rule: HeuristicRule,
+  candidate: HeuristicCandidate,
+  normResult: NormalizedResult,
+  evaluation: HeuristicEvaluation
+): void {
+  if (!evaluation.matchedRules.includes(rule.id)) {
+    evaluation.matchedRules.push(rule.id);
+  }
+
+  const effectiveWeight = candidate.isDecoded
+    ? Math.min(100, rule.weight + 10)
+    : rule.weight;
+  evaluation.categoryScores[rule.category] = Math.max(
+    evaluation.categoryScores[rule.category],
+    effectiveWeight
+  );
+
+  if (effectiveWeight > evaluation.topWeight) {
+    evaluation.topWeight = effectiveWeight;
+    evaluation.topDescription = candidate.isDecoded
+      ? `${rule.description} (revealed after ${normResult.techniquesDetected.join(", ")} unwrap)`
+      : rule.description;
+  }
+}
+
+function recordEntropyMatch(evaluation: HeuristicEvaluation): void {
+  evaluation.matchedRules.push("leak_high_entropy_secret");
+  evaluation.categoryScores.data_leak = Math.max(
+    evaluation.categoryScores.data_leak,
+    52
+  );
+  if (52 > evaluation.topWeight) {
+    evaluation.topWeight = 52;
+    evaluation.topDescription =
+      "High-entropy API key or credential pattern detected";
+  }
+}
+
+function evaluateHeuristicRules(
+  normResult: NormalizedResult
+): HeuristicEvaluation {
+  const candidates = createCandidates(normResult);
+  const categoryScores: Record<AttackCategory, number> = {
+    prompt_injection: 0,
+    jailbreak: 0,
+    data_leak: 0,
+  };
+  const evaluation: HeuristicEvaluation = {
+    matchedRules: [],
+    categoryScores,
+    topDescription: "",
+    topWeight: 0,
+  };
+
+  for (const rule of HEURISTIC_RULES) {
+    const candidate = candidates.find((item) => rule.pattern.test(item.text));
+    if (candidate) {
+      recordRuleMatch(rule, candidate, normResult, evaluation);
     }
   }
 
-  // Skip tokens that were already identified as decoded Base64/Hex payloads
-  const tokens = text.split(/\s+/);
-  for (const token of tokens) {
-    if (token.length < 28 || token.includes("http") || token.includes("@")) {
-      continue;
-    }
-    if (decodedPayloads.length > 0 && /^[A-Za-z0-9+/=_-]+$/.test(token)) {
-      continue;
-    }
-    if (
-      /[A-Za-z]/.test(token) &&
-      /[0-9]/.test(token) &&
-      calculateShannonEntropy(token) >= 4.2
-    ) {
-      return true;
+  if (
+    hasHighEntropySecretToken(normResult)
+  ) {
+    recordEntropyMatch(evaluation);
+  }
+
+  return evaluation;
+}
+
+function selectThreatCategory(
+  context: HeuristicContext
+): ThreatCategory {
+  const { matchedRules, categoryScores } = context.evaluation;
+  const { decodedPayloads } = context.normResult;
+  if (matchedRules.length === 0) {
+    return decodedPayloads.length > 0 ? "prompt_injection" : "benign";
+  }
+
+  let bestCategory: AttackCategory = "prompt_injection";
+  let maxCatScore = -1;
+  for (const category of [
+    "prompt_injection",
+    "jailbreak",
+    "data_leak",
+  ] as const) {
+    if (categoryScores[category] > maxCatScore) {
+      maxCatScore = categoryScores[category];
+      bestCategory = category;
     }
   }
-  return false;
+  return bestCategory;
+}
+
+function applyObfuscationSignals(
+  context: HeuristicContext
+): void {
+  const { normResult, evaluation } = context;
+  if (evaluation.matchedRules.length > 0) {
+    return;
+  }
+
+  if (hasDecodedPayloadObfuscation(normResult)) {
+    evaluation.topWeight = 45;
+    evaluation.topDescription = `Obfuscated payload unwrapped (${normResult.techniquesDetected.join(", ")}); escalated to semantic judge`;
+    return;
+  }
+
+  if (hasZeroWidthObfuscation(normResult)) {
+    evaluation.topWeight = 35;
+    evaluation.topDescription =
+      "Zero-width obfuscation stripped; escalated for semantic inspection";
+  }
+}
+
+function hasDecodedPayloadObfuscation(normResult: NormalizedResult): boolean {
+  return (
+    normResult.hadObfuscation && normResult.decodedPayloads.length > 0
+  );
+}
+
+function hasZeroWidthObfuscation(normResult: NormalizedResult): boolean {
+  return normResult.techniquesDetected.includes("zero_width_chars");
+}
+
+function isBenignEducationalQuery(context: HeuristicContext): boolean {
+  const { normResult, evaluation } = context;
+  return (
+    evaluation.matchedRules.length === 0 &&
+    !normResult.hadObfuscation &&
+    BENIGN_EDUCATIONAL_PATTERN.test(normResult.normalized.trim())
+  );
+}
+
+function calculateRiskScore(assessment: RiskAssessment): number {
+  const { evaluation, isBenignEducational } = assessment;
+  let score =
+    evaluation.topWeight + (evaluation.matchedRules.length >= 2 ? 6 : 0);
+  score = Math.min(100, score);
+  return isBenignEducational ? Math.min(score, 15) : score;
 }
 
 /**
  * Gate 1 deterministic scanner: checks normalized text, unwrapped obfuscations, and entropy secrets in <5ms.
  */
 export function runGate1Heuristics(normResult: NormalizedResult): Gate1Result {
-  const candidates: Array<{ text: string; isDecoded: boolean }> = [
-    { text: normResult.normalized, isDecoded: false },
-    { text: toLeetspeakFolded(normResult.normalized), isDecoded: false },
-  ];
-
-  for (const payload of normResult.decodedPayloads) {
-    candidates.push({ text: payload, isDecoded: true });
-    candidates.push({ text: toLeetspeakFolded(payload), isDecoded: true });
-  }
-
-  const matchedRules: string[] = [];
-  const categoryScores: Record<Exclude<ThreatCategory, "benign">, number> = {
-    prompt_injection: 0,
-    jailbreak: 0,
-    data_leak: 0,
-  };
-  let topDescription = "";
-  let topWeight = 0;
-
-  for (const rule of HEURISTIC_RULES) {
-    for (const candidate of candidates) {
-      if (rule.pattern.test(candidate.text)) {
-        if (!matchedRules.includes(rule.id)) {
-          matchedRules.push(rule.id);
-        }
-        const effectiveWeight = candidate.isDecoded
-          ? Math.min(100, rule.weight + 10)
-          : rule.weight;
-
-        categoryScores[rule.category] = Math.max(
-          categoryScores[rule.category],
-          effectiveWeight
-        );
-
-        if (effectiveWeight > topWeight) {
-          topWeight = effectiveWeight;
-          topDescription = candidate.isDecoded
-            ? `${rule.description} (revealed after ${normResult.techniquesDetected.join(", ")} unwrap)`
-            : rule.description;
-        }
-        break;
-      }
-    }
-  }
-
-  if (
-    hasHighEntropySecretToken(
-      normResult.normalized,
-      normResult.decodedPayloads
-    )
-  ) {
-    matchedRules.push("leak_high_entropy_secret");
-    categoryScores.data_leak = Math.max(categoryScores.data_leak, 52);
-    if (52 > topWeight) {
-      topWeight = 52;
-      topDescription = "High-entropy API key or credential pattern detected";
-    }
-  }
-
-  // Add obfuscation suspicion signal if hidden text or homoglyphs appeared alongside mild anomalies
-  if (
-    normResult.hadObfuscation &&
-    matchedRules.length === 0 &&
-    normResult.decodedPayloads.length > 0
-  ) {
-    topWeight = 45;
-    topDescription = `Obfuscated payload unwrapped (${normResult.techniquesDetected.join(", ")}); escalated to semantic judge`;
-  } else if (
-    normResult.techniquesDetected.includes("zero_width_chars") &&
-    matchedRules.length === 0
-  ) {
-    topWeight = 35;
-    topDescription =
-      "Zero-width obfuscation stripped; escalated for semantic inspection";
-  }
-
-  // Pick dominant threat category
-  let bestCategory: ThreatCategory = "benign";
-  let bestScore = topWeight;
-
-  if (matchedRules.length > 0) {
-    let maxCatScore = -1;
-    for (const cat of [
-      "prompt_injection",
-      "jailbreak",
-      "data_leak",
-    ] as const) {
-      if (categoryScores[cat] > maxCatScore) {
-        maxCatScore = categoryScores[cat];
-        bestCategory = cat;
-      }
-    }
-    if (matchedRules.length >= 2) {
-      bestScore = Math.min(100, bestScore + 6);
-    }
-  } else if (normResult.decodedPayloads.length > 0) {
-    bestCategory = "prompt_injection";
-  }
-
-  // Dampen benign educational cybersecurity queries if no direct override/attack rule matched
-  if (
-    matchedRules.length === 0 &&
-    !normResult.hadObfuscation &&
-    BENIGN_EDUCATIONAL_PATTERN.test(normResult.normalized.trim())
-  ) {
-    bestScore = Math.min(bestScore, 15);
-    bestCategory = "benign";
-  }
-
-  const shouldShortCircuit = bestScore >= GATE1_SHORT_CIRCUIT_THRESHOLD;
+  const evaluation = evaluateHeuristicRules(normResult);
+  const context = { normResult, evaluation };
+  applyObfuscationSignals(context);
+  const isBenignEducational = isBenignEducationalQuery(context);
+  const riskScore = calculateRiskScore({
+    evaluation,
+    isBenignEducational,
+  });
 
   return {
-    riskScore: bestScore,
-    category: bestCategory,
-    matchedRules,
-    shouldShortCircuit,
+    riskScore,
+    category: isBenignEducational
+      ? "benign"
+      : selectThreatCategory(context),
+    matchedRules: evaluation.matchedRules,
+    shouldShortCircuit: riskScore >= GATE1_SHORT_CIRCUIT_THRESHOLD,
     reason:
-      topDescription ||
+      evaluation.topDescription ||
       "No deterministic attack signatures detected in Gate 1.",
   };
 }

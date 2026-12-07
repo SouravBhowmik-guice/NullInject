@@ -34,6 +34,11 @@ export async function GET(request: Request): Promise<Response> {
       ...result,
       geminiConfigured: isGeminiConfigured(),
     },
-    { status: 200 }
+    {
+      status: 200,
+      headers: {
+        "Cache-Control": "private, no-store",
+      },
+    }
   );
 }

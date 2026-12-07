@@ -1,7 +1,11 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { LIMITS } from "../config";
-import type { BenchmarkResponse, ThreatLogEntry } from "../firewall/types";
+import type {
+  BenchmarkResponse,
+  PublicThreatLogEntry,
+  ThreatLogEntry,
+} from "../firewall/types";
 
 const LOG_COLLECTION = "promptshield_logs";
 const BENCHMARK_COLLECTION = "promptshield_benchmarks";
@@ -128,7 +132,7 @@ export async function recordBenchmarkRun(
 
 export interface LogsFetchResult {
   backend: "firestore" | "memory";
-  logs: ThreatLogEntry[];
+  logs: PublicThreatLogEntry[];
   stats: {
     totalRequests: number;
     blockedCount: number;
@@ -138,7 +142,26 @@ export interface LogsFetchResult {
   };
 }
 
-function computeLogStats(logs: ThreatLogEntry[]): LogsFetchResult["stats"] {
+export function toPublicThreatLog(
+  entry: ThreatLogEntry
+): PublicThreatLogEntry {
+  return {
+    requestId: entry.requestId,
+    timestamp: entry.timestamp,
+    verdict: entry.verdict,
+    category: entry.category,
+    riskScore: entry.riskScore,
+    blockedBy: entry.blockedBy,
+    piiRedactedCount: entry.piiRedactedCount,
+    totalFirewallLatencyMs: entry.totalFirewallLatencyMs,
+    shortCircuitedAtGate1: entry.shortCircuitedAtGate1,
+    mode: entry.mode,
+  };
+}
+
+function computeLogStats(
+  logs: PublicThreatLogEntry[]
+): LogsFetchResult["stats"] {
   let blockedCount = 0;
   let sanitizedCount = 0;
   let allowedCount = 0;
@@ -161,7 +184,7 @@ function computeLogStats(logs: ThreatLogEntry[]): LogsFetchResult["stats"] {
 }
 
 /**
- * Returns up to the latest 50 sanitized threat inspection logs.
+ * Returns up to the latest 50 metadata-only threat inspection logs.
  */
 export async function getRecentThreatLogs(): Promise<LogsFetchResult> {
   const db = getFirestoreInstance();
@@ -171,9 +194,23 @@ export async function getRecentThreatLogs(): Promise<LogsFetchResult> {
         .collection(LOG_COLLECTION)
         .orderBy("timestamp", "desc")
         .limit(LIMITS.MAX_LOG_ENTRIES)
+        .select(
+          "requestId",
+          "timestamp",
+          "verdict",
+          "category",
+          "riskScore",
+          "blockedBy",
+          "piiRedactedCount",
+          "totalFirewallLatencyMs",
+          "shortCircuitedAtGate1",
+          "mode"
+        )
         .get();
 
-      const logs = snapshot.docs.map((doc) => doc.data() as ThreatLogEntry);
+      const logs = snapshot.docs.map((doc) =>
+        toPublicThreatLog(doc.data() as ThreatLogEntry)
+      );
       if (logs.length > 0) {
         return {
           backend: "firestore",
@@ -181,17 +218,22 @@ export async function getRecentThreatLogs(): Promise<LogsFetchResult> {
           stats: computeLogStats(logs),
         };
       }
+      const memoryLogs = getMemoryLogs()
+        .slice(0, LIMITS.MAX_LOG_ENTRIES)
+        .map(toPublicThreatLog);
       return {
         backend: "firestore",
-        logs: getMemoryLogs().slice(0, LIMITS.MAX_LOG_ENTRIES),
-        stats: computeLogStats(getMemoryLogs()),
+        logs: memoryLogs,
+        stats: computeLogStats(memoryLogs),
       };
     } catch {
       // Fallback to RAM store below
     }
   }
 
-  const logs = getMemoryLogs().slice(0, LIMITS.MAX_LOG_ENTRIES);
+  const logs = getMemoryLogs()
+    .slice(0, LIMITS.MAX_LOG_ENTRIES)
+    .map(toPublicThreatLog);
   return {
     backend: "memory",
     logs,

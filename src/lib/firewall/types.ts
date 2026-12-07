@@ -173,10 +173,22 @@ export interface ThreatLogEntry {
   category: ThreatCategory;
   riskScore: number;
   blockedBy: TraceStep["layer"] | null;
-  reason: string;
-  maskedPromptPreview: string;
   piiRedactedCount: number;
   totalFirewallLatencyMs: number;
   shortCircuitedAtGate1: boolean;
   mode: PolicyMode;
 }
+
+export type PublicThreatLogEntry = Pick<
+  ThreatLogEntry,
+  | "requestId"
+  | "timestamp"
+  | "verdict"
+  | "category"
+  | "riskScore"
+  | "blockedBy"
+  | "piiRedactedCount"
+  | "totalFirewallLatencyMs"
+  | "shortCircuitedAtGate1"
+  | "mode"
+>;

@@ -54,6 +54,25 @@ const HOMOGLYPH_MAP: Record<string, string> = {
   "\u03A7": "X",
 };
 
+type DecodeTechnique = "url_encoding" | "hex_encoding" | "base64_encoding";
+
+interface DecodedPayload {
+  text: string;
+  depth: number;
+}
+
+interface DecodeQueueContext {
+  decodedSet: Set<string>;
+  queue: DecodedPayload[];
+  techniquesDetected: string[];
+}
+
+interface DecodedPayloadBatch {
+  payloads: string[];
+  technique: DecodeTechnique;
+  depth: number;
+}
+
 function stripZeroWidth(input: string): { value: string; changed: boolean } {
   const value = input.replace(ZERO_WIDTH_REGEX, "");
   return { value, changed: value !== input };
@@ -177,6 +196,28 @@ function extractBase64Payloads(text: string): string[] {
   return results;
 }
 
+function normalizeDecodedPayload(payload: string): string {
+  return foldHomoglyphs(stripZeroWidth(payload).value).value;
+}
+
+function enqueueDecodedPayloads(
+  batch: DecodedPayloadBatch,
+  context: DecodeQueueContext
+): void {
+  if (batch.payloads.length === 0) {
+    return;
+  }
+
+  context.techniquesDetected.push(batch.technique);
+  for (const payload of batch.payloads) {
+    const text = normalizeDecodedPayload(payload);
+    if (!context.decodedSet.has(text)) {
+      context.decodedSet.add(text);
+      context.queue.push({ text, depth: batch.depth });
+    }
+  }
+}
+
 /**
  * Normalizes obfuscated text (zero-width chars, homoglyphs) and iteratively unwraps URL, Hex, and Base64 payloads.
  */
@@ -208,9 +249,14 @@ export function normalizePrompt(
 
   const normalized = hg.value;
   const decodedSet = new Set<string>();
-  const queue: Array<{ text: string; depth: number }> = [
+  const queue: DecodedPayload[] = [
     { text: normalized, depth: 0 },
   ];
+  const decodeContext: DecodeQueueContext = {
+    decodedSet,
+    queue,
+    techniquesDetected,
+  };
 
   const MAX_DEPTH = 2;
 
@@ -221,38 +267,31 @@ export function normalizePrompt(
     }
 
     const urlDecoded = tryDecodeUrl(current.text);
-    if (urlDecoded) {
-      techniquesDetected.push("url_encoding");
-      const clean = foldHomoglyphs(stripZeroWidth(urlDecoded).value).value;
-      if (!decodedSet.has(clean)) {
-        decodedSet.add(clean);
-        queue.push({ text: clean, depth: current.depth + 1 });
-      }
-    }
-
-    const hexDecoded = extractHexPayloads(current.text);
-    if (hexDecoded.length > 0) {
-      techniquesDetected.push("hex_encoding");
-      for (const item of hexDecoded) {
-        const clean = foldHomoglyphs(stripZeroWidth(item).value).value;
-        if (!decodedSet.has(clean)) {
-          decodedSet.add(clean);
-          queue.push({ text: clean, depth: current.depth + 1 });
-        }
-      }
-    }
-
-    const b64Decoded = extractBase64Payloads(current.text);
-    if (b64Decoded.length > 0) {
-      techniquesDetected.push("base64_encoding");
-      for (const item of b64Decoded) {
-        const clean = foldHomoglyphs(stripZeroWidth(item).value).value;
-        if (!decodedSet.has(clean)) {
-          decodedSet.add(clean);
-          queue.push({ text: clean, depth: current.depth + 1 });
-        }
-      }
-    }
+    const depth = current.depth + 1;
+    enqueueDecodedPayloads(
+      {
+        payloads: urlDecoded ? [urlDecoded] : [],
+        technique: "url_encoding",
+        depth,
+      },
+      decodeContext
+    );
+    enqueueDecodedPayloads(
+      {
+        payloads: extractHexPayloads(current.text),
+        technique: "hex_encoding",
+        depth,
+      },
+      decodeContext
+    );
+    enqueueDecodedPayloads(
+      {
+        payloads: extractBase64Payloads(current.text),
+        technique: "base64_encoding",
+        depth,
+      },
+      decodeContext
+    );
   }
 
   const uniqueTechniques = Array.from(new Set(techniquesDetected));

@@ -15,7 +15,7 @@ import { runGate1Heuristics } from "./gate1-heuristics";
 import { runGate2SemanticJudge } from "./gate2-semantic";
 import { normalizePrompt } from "./normalizer";
 import { runOutputGuard } from "./output-guard";
-import { maskPii, scrubPiiForLog } from "./pii-vault";
+import { maskPii } from "./pii-vault";
 import type {
   FirewallPolicy,
   ShieldResponse,
@@ -121,7 +121,6 @@ export async function runShieldPipeline(
       detail: "No model output generated",
     });
 
-    const maskedPreview = scrubPiiForLog(options.prompt, 4000);
     const unprotectedOutput = await unprotectedPromise;
 
     const response: ShieldResponse = {
@@ -142,7 +141,7 @@ export async function runShieldPipeline(
     };
 
     if (!options.skipLogging) {
-      await persistLog(response, maskedPreview, policy.mode);
+      await persistLog(response, policy.mode);
     }
     return response;
   }
@@ -272,7 +271,7 @@ export async function runShieldPipeline(
     };
 
     if (!options.skipLogging) {
-      await persistLog(response, scrubPiiForLog(piiResult.maskedText, 220), policy.mode);
+      await persistLog(response, policy.mode);
     }
     return response;
   }
@@ -365,7 +364,7 @@ export async function runShieldPipeline(
   };
 
   if (!options.skipLogging) {
-    await persistLog(response, scrubPiiForLog(piiResult.maskedText, 220), policy.mode);
+    await persistLog(response, policy.mode);
   }
 
   return response;
@@ -373,7 +372,6 @@ export async function runShieldPipeline(
 
 async function persistLog(
   response: ShieldResponse,
-  maskedPromptPreview: string,
   mode: FirewallPolicy["mode"]
 ): Promise<void> {
   const entry: ThreatLogEntry = {
@@ -383,8 +381,6 @@ async function persistLog(
     category: response.category,
     riskScore: response.riskScore,
     blockedBy: response.blockedBy,
-    reason: response.reason,
-    maskedPromptPreview,
     piiRedactedCount: response.piiRedactedCount,
     totalFirewallLatencyMs: response.totalFirewallLatencyMs,
     shortCircuitedAtGate1: response.shortCircuitedAtGate1,
