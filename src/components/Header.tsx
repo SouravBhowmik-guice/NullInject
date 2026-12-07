@@ -19,12 +19,12 @@ export function Header({
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="flex items-center gap-3.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/5 font-mono text-xs font-bold text-emerald-300">
-            PS
+            NI
           </div>
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="font-mono text-base font-semibold tracking-tight text-slate-50">
-                nullinject<span className="text-emerald-300">/console</span>
+                NullInject<span className="text-emerald-300">/console</span>
               </h1>
               <span className="rounded border border-emerald-500/30 bg-emerald-500/5 px-2 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider text-emerald-300">
                 Security gateway
