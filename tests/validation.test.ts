@@ -33,6 +33,7 @@ describe("validation, rate-limit, and LRU cache", () => {
     const benchValid = benchmarkRequestSchema.safeParse({
       mode: "strict",
       suiteMode: "full",
+      includeBaseline: true,
     });
     expect(benchValid.success).toBe(true);
 
@@ -40,6 +41,7 @@ describe("validation, rate-limit, and LRU cache", () => {
       mode: "aggressive",
     });
     expect(benchInvalid.success).toBe(false);
+    expect(benchmarkRequestSchema.safeParse({}).success).toBe(false);
 
     expect(
       gate2JudgeOutputSchema.safeParse({
