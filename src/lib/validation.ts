@@ -27,9 +27,9 @@ export const shieldRequestSchema = z.object({
 });
 
 export const benchmarkRequestSchema = z.object({
-  mode: z.enum(["balanced", "strict"]).default("balanced"),
-  suiteMode: z.enum(["quick", "full"]).default("quick"),
-  includeBaseline: z.boolean().optional(),
+  mode: z.enum(["balanced", "strict"]),
+  suiteMode: z.enum(["quick", "full"]),
+  includeBaseline: z.boolean(),
 });
 
 export const gate2JudgeOutputSchema = z.object({

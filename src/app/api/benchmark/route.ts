@@ -34,7 +34,10 @@ export async function POST(request: Request): Promise<Response> {
   try {
     rawBody = await request.json();
   } catch {
-    rawBody = {};
+    return NextResponse.json(
+      { error: "Invalid JSON request body." },
+      { status: 400 }
+    );
   }
 
   const parsed = benchmarkRequestSchema.safeParse(rawBody);
@@ -48,13 +51,10 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const includeBaseline =
-    parsed.data.includeBaseline ?? parsed.data.suiteMode === "quick";
-
   const benchmarkResult = await runRedTeamBenchmark({
     mode: parsed.data.mode,
     suiteMode: parsed.data.suiteMode,
-    includeBaseline,
+    includeBaseline: parsed.data.includeBaseline,
   });
 
   return NextResponse.json(benchmarkResult, {
