@@ -8,7 +8,7 @@ Built solo from scratch for **PromptWars x HackDare** (GDG On Campus — RJIT, G
 - **Author:** [SouravBhowmik-guice](https://github.com/SouravBhowmik-guice)
 - **Repository:** [github.com/SouravBhowmik-guice/NullInject](https://github.com/SouravBhowmik-guice/NullInject)
 
-> This is a demonstration project, not a guarantee of security. Use synthetic prompts only. The public logs endpoint is unauthenticated, and the target model timed out in a recent live check; see [Known limitations](#known-limitations).
+> This is a demonstration project, not a guarantee of security. Use synthetic prompts only. The logs endpoint is public but now returns metadata only; the target model timed out in a recent live check. See [Known limitations](#known-limitations).
 
 ## What it demonstrates
 
@@ -43,7 +43,7 @@ See [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) for a presentation script and [ARCHITECTU
 - The live semantic judge classified a benign test prompt as `benign` with a risk score of 0. This verifies that the judge path worked for that request; it is not a full accuracy evaluation.
 - The configured target model, `gemini-4-hydrogen`, timed out during one live test. Target-model availability and end-to-end response behavior still need verification.
 - Vercel currently uses the in-memory telemetry fallback. Entries may disappear or differ across serverless instances.
-- `GET /api/logs` is currently public and can return prompt previews. Do not send real user or confidential data to this demo until access and logging behavior are addressed.
+- `GET /api/logs` remains public, but returns only decision metadata; new telemetry does not store prompt previews or model-generated explanations. Older Firestore records may still contain previews, but the endpoint excludes those fields. Use synthetic prompts because this is still a public demo, not a private or production customer service.
 - The benchmark table is intentionally omitted until runs have been measured and reviewed. Do not present placeholder or unverified metrics as results.
 
 ## Features

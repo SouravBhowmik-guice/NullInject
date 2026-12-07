@@ -1,6 +1,6 @@
 # NullInject — 3-Minute Demo Script
 
-Use synthetic prompts only. The live logs endpoint is unauthenticated, and the target model timed out in one recent check. Do not promise a successful target-model response or show unverified benchmark numbers.
+Use synthetic prompts only. The logs endpoint remains public but returns decision metadata only; prompt previews are excluded. The target model timed out in one recent check. Do not promise a successful target-model response or show unverified benchmark numbers.
 
 ## Before the demo
 
@@ -65,4 +65,4 @@ No. The vault masks supported patterns such as emails, phone numbers, and cards.
 
 **Can I use it with real customer prompts?**
 
-Not as currently deployed. The logs endpoint is public and the Vercel fallback store is in-memory. Use synthetic data until logging, access control, and persistence are addressed.
+Not as currently deployed. The logs endpoint is public, although it returns metadata only; Vercel has used the in-memory fallback when Firestore credentials are incomplete. Keep using synthetic data, and do not describe the demo as private customer infrastructure.
