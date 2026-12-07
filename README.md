@@ -2,6 +2,8 @@
 
 **NullInject** is a defense-in-depth gateway prototype for exploring prompt-injection detection, privacy-aware prompt handling, and output checks around LLM applications.
 
+Built solo from scratch for **PromptWars x HackDare** (GDG On Campus — RJIT, Gwalior).
+
 - **Live demo:** [nullinject.vercel.app](https://nullinject.vercel.app/)
 - **Author:** [SouravBhowmik-guice](https://github.com/SouravBhowmik-guice)
 - **Repository:** [github.com/SouravBhowmik-guice/NullInject](https://github.com/SouravBhowmik-guice/NullInject)
