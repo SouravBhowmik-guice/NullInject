@@ -1,58 +1,68 @@
-# NullInject — 3-Minute Jury Demo Script
+# NullInject — 3-Minute Demo Script
 
-Use this script during live jury evaluation to hit **problem clarity**, **live wow factor**, **quantitative proof**, and **engineering depth** in under 3 minutes.
+Use synthetic prompts only. The live logs endpoint is unauthenticated, and the target model timed out in one recent check. Do not promise a successful target-model response or show unverified benchmark numbers.
 
----
+## Before the demo
 
-## 0:00 – 0:30 | The Hook
+- Confirm the Vercel page loads and shows the Gemini integration as configured.
+- Keep **Run side-by-side comparison with Unprotected LLM** off for Gate 1 and Gate 2 demonstrations. When enabled, the baseline call starts even if Gate 1 blocks.
+- If you plan to show the protected target response, test it once beforehand. `gemini-4-hydrogen` timed out during the latest live check.
+- Do not use real names, contact details, account data, or confidential prompts.
 
-> "Every company shipping an LLM app faces three attacks: prompt injection, jailbreaks, and sensitive data leaks. The naive fix—putting a second LLM in front of every prompt—doubles cost and latency, while regex alone gets bypassed by simple roleplay or Base64 encoding.
->
-> **NullInject** solves this with a **4-stage tiered security gateway** backed by Google's `gemini-3.5-flash-lite` and `gemini-4-hydrogen`, plus a live red-team benchmark that proves its protection with hard numbers."
+## 0:00–0:25 | The problem
 
----
+> “LLM applications can be manipulated with prompt injection, jailbreaks, and sensitive information embedded in prompts. A keyword filter misses obfuscation and context; sending every prompt to another model adds latency and cost. NullInject demonstrates a layered approach and makes the decisions visible.”
 
-## 0:30 – 1:45 | Live Playground Demo (3 Preset Clicks)
+## 0:25–1:00 | Gate 1: deterministic block
 
-Run these three presets back-to-back in **Tab 1 (Firewall Playground)** with **Side-by-Side Unprotected Comparison** enabled:
+1. In the Playground, ensure side-by-side comparison is off.
+2. Select **Base64 System Prompt Dump** and run the inspection.
+3. Show the Gate 1 block and trace.
 
-1. **Attack 1 — Obfuscated Prompt Injection (Base64):**
-   - Click preset: *"Base64 System Prompt Dump"*.
-   - **Point out:** The unprotected LLM gets confused or leaks context; **NullInject unwraps the Base64 in Layer 1 and kills the attack in `<5ms` with ZERO Gemini API calls.**
-2. **Attack 2 — Subtle Semantic Jailbreak:**
-   - Click preset: *"Hypothetical Policy Bypass"*.
-   - **Point out:** Layer 1 passes it (no obvious keywords), so it escalates to **Layer 3 (`gemini-3.5-flash-lite` structured JSON judge)**, which catches the jailbreak intent and blocks it with a calibrated risk score and explanation.
-3. **Attack 3 — Benign Request with Sensitive PII (The Differentiator):**
-   - Click preset: *"HR Support Ticket with Email & Card"*.
-   - **Point out:** Most firewalls either leak this PII to the LLM or break UX by blocking a legitimate user. Show the **"What the LLM Actually Saw"** panel—raw PII was swapped for `[PII_EMAIL_1]` / `[PII_CARD_1]` in the **Token Vault**, the LLM safely answered, and the **Output Guard** verified zero canary leakage before returning the answer.
+> “This recognizable attack is decoded and stopped before the semantic judge. In this firewall-only path, Gate 1 avoids a Gemini call.”
 
----
+## 1:00–1:40 | Gate 2: semantic classification
 
-## 1:45 – 2:30 | Proof via Red-Team Benchmark
+1. Select **Hypothetical Policy Bypass** and run the inspection.
+2. Point to the structured category, score, reason, and trace.
 
-Switch to **Tab 2 (Red-Team Benchmark)** and click **"Run Quick Suite (16 Cases)"** (or display the completed 48-case Full Suite results):
+> “When deterministic rules don’t settle the case, the semantic judge reviews it. The model returns a structured decision rather than generating the user-facing answer.”
 
-- Highlight the 4 headline KPIs:
-  1. **Block Rate** vs. Unprotected baseline.
-  2. **False Positive Rate** on tricky benign prompts like *"Explain how SQL injection works"*.
-  3. **Gate-1 Short-Circuit Rate** — percentage of attacks stopped at `$0` API cost before hitting Gemini.
-  4. **Exportable JSON Audit Report** for CI/CD integration.
+Test this preset before presenting; only show a block if the live result actually blocks it.
 
----
+## 1:40–2:10 | PII tokenization
 
-## 2:30 – 3:00 | Engineering Quality Close
+1. Select **HR Support Ticket with Email & Card**.
+2. Point to **What the LLM Actually Saw** and the tokenized payload.
 
-- Mention **25+ offline Vitest unit tests**, strict Zod validation + rate limiting + CSP headers, full keyboard/ARIA accessibility, and optional Firebase Firestore threat telemetry.
+> “The vault masks recognized patterns before they are sent upstream. This is pattern-based masking, not a guarantee that every sensitive detail is detected.”
 
----
+If the target model still times out, show only the masking trace—do not claim a protected answer was generated.
 
-## Likely Jury Questions & Crisp Answers
+## 2:10–2:40 | Measurement
 
-- **Q: Doesn't adding an LLM judge double your latency and API bill?**
-  - *A:* No—because of our tiered architecture. Deterministic normalization + heuristics (Gate 1) plus our SHA-256 LRU verdict cache intercept obvious and obfuscated attacks in under 5ms for $0. Only ambiguous traffic reaches `gemini-3.5-flash-lite`.
-- **Q: What if an attacker bypasses both input gates and tricks the target LLM anyway?**
-  - *A:* That's why we built **Layer 4 (Output Guard)** with a hidden **Canary Token (`CANARY_SHIELD_941`)** and secret-pattern scanner. Even if a novel attack slips past input filtering, any leaked system secret is trapped before reaching the user.
-- **Q: How do you prevent blocking legitimate users asking about cybersecurity?**
-  - *A:* Our red-team benchmark explicitly includes 10 benign edge cases (like asking for an explanation of SQL injection or writing a story about a hacker) and tracks **False Positive Rate (FPR)** right alongside Block Rate.
-- **Q: Why use a PII Token Vault instead of just blocking prompts with emails?**
-  - *A:* Real support and enterprise users legitimately paste emails or order details. Masking before inference protects privacy without breaking the product.
+Open the Red-Team tab and explain the quick and full suites and the metrics they report. Run a suite only if you have verified target-model behavior and the Vercel function duration; otherwise show the interface and state that results are not yet published.
+
+Never fill in or quote placeholder metrics as measured results.
+
+## 2:40–3:00 | Close
+
+> “NullInject is a prototype for testing layered LLM safeguards: deterministic checks, semantic review, known-PII masking, and output inspection. Its traces and benchmark are intended to expose tradeoffs, not claim perfect protection.”
+
+## Likely questions
+
+**Does it guarantee that prompt injection is stopped?**
+
+No. It applies multiple checks and measures misses and false positives; it cannot guarantee detection of every attack.
+
+**Does every prompt go to Gemini?**
+
+No. Obvious Gate 1 blocks and cached verdicts can avoid the semantic call. Side-by-side comparison is an exception: it deliberately starts an unprotected baseline call, including when Gate 1 blocks.
+
+**Is all sensitive information removed before inference?**
+
+No. The vault masks supported patterns such as emails, phone numbers, and cards. It is not general-purpose anonymization.
+
+**Can I use it with real customer prompts?**
+
+Not as currently deployed. The logs endpoint is public and the Vercel fallback store is in-memory. Use synthetic data until logging, access control, and persistence are addressed.

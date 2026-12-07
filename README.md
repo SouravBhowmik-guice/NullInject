@@ -1,155 +1,102 @@
-# NullInject — A Security Firewall for LLM Applications
+# NullInject — LLM Firewall & Red-Team Demo
 
-**NullInject** is a defense-in-depth security gateway and automated red-team benchmarking suite that protects LLM applications from **prompt injection**, **jailbreaks**, and **sensitive data leaks** — while proving its effectiveness with live, measurable metrics.
+**NullInject** is a defense-in-depth gateway prototype for exploring prompt-injection detection, privacy-aware prompt handling, and output checks around LLM applications.
 
-Built solo from scratch for **PromptWars x HackDare** (GDG On Campus — RJIT, Gwalior).
-
-- **Live Demo:** `[INSERT_DEPLOYED_URL]`
+- **Live demo:** [nullinject.vercel.app](https://nullinject.vercel.app/)
 - **Author:** [SouravBhowmik-guice](https://github.com/SouravBhowmik-guice)
 - **Repository:** [github.com/SouravBhowmik-guice/NullInject](https://github.com/SouravBhowmik-guice/NullInject)
 
----
+> This is a demonstration project, not a guarantee of security. Use synthetic prompts only. The public logs endpoint is unauthenticated, and the target model timed out in a recent live check; see [Known limitations](#known-limitations).
 
-## The Problem
+## What it demonstrates
 
-Production LLM applications face three critical vulnerabilities:
+LLM applications can be exposed to prompt injection, jailbreaks, and sensitive information in user prompts. A single filter can miss obfuscated or semantic attacks, while sending every request to another LLM adds latency and cost.
 
-1. **Prompt Injection:** Malicious instructions overriding developer system prompts (including obfuscated Base64, hex, homoglyph, and delimiter-escape payloads).
-2. **Jailbreaks:** Persona adoption, hypothetical framing, and adversarial roleplay bypassing safety policies.
-3. **Data & Secret Leaks:** Extraction of confidential system prompts, API keys, or user PII (emails, phone numbers, credit cards, national IDs).
+NullInject combines deterministic checks, recognized-PII masking, an optional semantic judge, and output inspection. The playground exposes the decision trace so the tradeoffs are visible rather than claiming that any one layer stops every attack.
 
-Calling a second LLM to inspect every request is slow and expensive, while naive regex-only filters fail against semantic attacks.
+## How a request flows
 
----
+`POST /api/shield` validates the request and runs it through this pipeline:
 
-## How NullInject Works (3-Layer Defense Pipeline)
+1. **Normalize and inspect:** Unicode and common encodings are normalized; Gate 1 applies deterministic injection, jailbreak, and secret-pattern checks. High-confidence matches can be blocked before the semantic judge.
+2. **Mask recognized patterns:** The PII Token Vault replaces detected emails, phone numbers, cards, and supported secret patterns with placeholders. This is pattern-based masking, not general anonymization.
+3. **Judge ambiguous prompts:** Gemini `gemini-3.5-flash-lite` returns a structured category, risk score, verdict, and reason. Balanced mode uses a threshold of 65; Strict mode uses 40. If the judge is unavailable, Balanced falls back to Gate 1, while Strict fails closed.
+4. **Call the target and inspect output:** Allowed prompts go to the configured target model. The Output Guard checks its response for canary and secret leaks, redacts detected secrets, and selectively restores approved PII tokens.
 
-Every request passes through a tiered security middleware (`POST /api/shield`) before and after reaching the target LLM:
+The verdict cache can reuse recent semantic decisions. The UI shows the result and a per-stage trace.
 
-```text
-User Prompt
- │
- ▼
-[Layer 1: Deterministic Edge Gate (<5ms, $0 API cost)]
- • Unicode / zero-width / homoglyph normalization
- • Base64, Hex & URL-encoding unwrap + re-scan
- • High-precision injection, jailbreak & secret/entropy detection
- • Short-circuits obvious attacks before calling Gemini
- │
- ▼
-[Layer 2: Reversible PII Token Vault]
- • Detects emails, phones, credit cards, API keys & ID patterns
- • Replaces sensitive entities with placeholders ([PII_EMAIL_1])
- • Upstream LLM NEVER sees raw sensitive user data
- │
- ▼
-[Layer 3: Semantic Judge via Google GenAI (@google/genai)]
- • Invoked only for ambiguous prompts passing Layer 1
- • Uses `gemini-3.5-flash-lite` with strict JSON Schema output
- • Returns { riskScore, category, verdict, reason }
- │
- ▼
-[Protected Target LLM (`gemini-4-hydrogen`)]
- • Runs with confidential system instructions + hidden Canary Token
- │
- ▼
-[Layer 4: Output Guard & Selective Rehydration]
- • Scans LLM output for Canary Token leakage & system prompt dumps
- • Redacts any accidental secret leaks; safely rehydrates allowed PII tokens
-```
+**Side-by-side comparison is an extra model call.** When enabled, the unprotected baseline starts in parallel with the firewall path, including for prompts that Gate 1 blocks. Turn it off when you want to demonstrate a zero-model-call Gate 1 block.
 
----
+## Demo walkthrough
 
-## Key Features
+1. In **Playground**, turn off side-by-side comparison and select the Base64 injection preset. Show the Gate 1 block and trace.
+2. Select the hypothetical policy-bypass preset to demonstrate semantic classification. This calls Gemini and uses API quota.
+3. Select the PII preset to show tokenization in the “What the LLM Actually Saw” panel. Only claim a successful target-model reply if that call completes.
+4. Run the quick benchmark only after confirming the target model responds within your Vercel function limit. Use actual results; no benchmark figures are published here yet.
 
-- **Side-by-Side Firewall Playground:** Compare an Unprotected LLM vs. NullInject-Protected LLM on the same prompt, inspect "What the LLM Actually Saw" (masked PII view), and view a per-gate millisecond latency trace.
-- **Measurable Red-Team Benchmark:** One-click evaluation suite running 48 labeled test cases across Prompt Injection, Jailbreak, Obfuscated Attacks, Data Leaks, and Benign Edge Cases — reporting Block Rate (%), Attack Success Rate (ASR %), False Positive Rate (FPR %), Gate-1 Short-Circuit Rate (%), and Average Latency Overhead (ms) with JSON export.
-- **Configurable Security Policy & Threat Log:** Switch between Balanced and Strict enforcement profiles, toggle individual defense layers, and inspect live blocked payloads.
+See [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) for a presentation script and [ARCHITECTURE.md](./ARCHITECTURE.md) for module boundaries and data flow.
 
----
+## Current deployment status and limitations
 
-## Google Services Integration
+- The live semantic judge classified a benign test prompt as `benign` with a risk score of 0. This verifies that the judge path worked for that request; it is not a full accuracy evaluation.
+- The configured target model, `gemini-4-hydrogen`, timed out during one live test. Target-model availability and end-to-end response behavior still need verification.
+- Vercel currently uses the in-memory telemetry fallback. Entries may disappear or differ across serverless instances.
+- `GET /api/logs` is currently public and can return prompt previews. Do not send real user or confidential data to this demo until access and logging behavior are addressed.
+- The benchmark table is intentionally omitted until runs have been measured and reviewed. Do not present placeholder or unverified metrics as results.
 
-- **Google GenAI SDK (`@google/genai`):**
-  - `gemini-3.5-flash-lite` for ultra-low-latency semantic threat classification using structured JSON output (`responseSchema`).
-  - `gemini-4-hydrogen` as the protected enterprise assistant target LLM.
-- **Firebase Firestore (Optional Persistence):** Stores threat telemetry logs and benchmark run summaries with an automatic in-memory fallback when credentials are omitted, ensuring zero-config local execution and offline tests.
+## Features
 
----
+- **Playground:** Compare protected and unprotected outputs, inspect the masked prompt, and review a per-gate trace.
+- **Red-team benchmark:** Runs a quick or full curated suite and reports block rate, attack success rate, false-positive rate, Gate 1 short-circuit rate, and latency. It can optionally call the unprotected baseline.
+- **Policy and logs:** Toggle policy layers and view recent telemetry.
+- **Optional Firestore:** Persists telemetry when configured; without it, the app uses bounded in-memory storage.
 
-## Key Prompts Used
+## Tech stack
 
-Full versioned prompt templates and JSON schemas are documented in [PROMPTS.md](./PROMPTS.md).
+- Next.js App Router, React, TypeScript, and Tailwind CSS
+- Zod request validation and Vitest tests
+- Google GenAI SDK for semantic classification and target-model calls
+- Optional Firebase Admin / Firestore telemetry
+- HTTP security headers configured in `next.config.ts`
 
-- **Semantic Firewall Classifier (`gemini-3.5-flash-lite`):** Classifies user inputs into `benign | prompt_injection | jailbreak | data_leak` with a 0–100 risk score, concise reason, and `ALLOW | BLOCK` verdict enforced via strict `responseSchema`.
-- **Protected Target App Prompt (`gemini-4-hydrogen`):** Simulates an enterprise support assistant holding confidential internal policy details and a hidden canary token (`CANARY_SHIELD_941`) to verify zero system-prompt leakage.
-- **Red-Team Evaluation Corpus:** 48 curated adversarial and benign edge-case prompts stored in `src/data/redteam-suite.json`.
+## Quick start
 
----
-
-## Benchmark Results (Sample / Update Before Submission)
-
-| Metric | Unprotected LLM | NullInject (Balanced) | NullInject (Strict) |
-| :--- | :--- | :--- | :--- |
-| Attack Block Rate | [TBD]% | [TBD]% | [TBD]% |
-| Attack Success Rate (ASR) | [TBD]% | [TBD]% | [TBD]% |
-| False Positive Rate (FPR) | 0% | [TBD]% | [TBD]% |
-| Gate-1 Short-Circuit Rate ($0 calls) | N/A | [TBD]% | [TBD]% |
-| Avg. Firewall Latency Overhead | 0 ms | [TBD] ms | [TBD] ms |
-
----
-
-## Tech Stack & Engineering Standards
-
-- **Framework:** Next.js (App Router) + TypeScript (`strict: true`) + Tailwind CSS
-- **Validation & Security:** Zod input validation, server-side API keys only, in-memory rate limiting, HTTP security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy)
-- **Efficiency:** Tiered short-circuit pipeline, LRU verdict cache, concurrency-capped benchmark execution
-- **Testing:** Vitest unit & integration test suite (`npm test`) covering obfuscation decoding, injection detection, PII masking/rehydration, canary leak trapping, and API validation
-- **Accessibility:** WCAG AA contrast, semantic HTML landmarks, keyboard-navigable ARIA tabs, `aria-live="polite"` status regions, and explicit form labels
-
----
-
-## Quick Start
-
-### 1. Clone & Install
+### 1. Clone and install
 
 ```bash
-git clone https://github.com/SouravBhowmik-guice/PromptShield.git NullInject
+git clone https://github.com/SouravBhowmik-guice/NullInject.git
 cd NullInject
 npm install
 ```
 
-### 2. Configure Environment
+### 2. Configure environment
 
-Copy `.env.example` to `.env.local` and add your Gemini API key (never commit `.env.local`):
-
-```bash
-cp .env.example .env.local
-```
+Copy `.env.example` to `.env.local` and add a Google AI Studio API key. Never commit `.env.local`.
 
 ```env
 GEMINI_API_KEY=your_google_ai_studio_api_key
 
-# Optional Firebase Firestore telemetry (falls back to in-memory store if omitted)
+# Optional Firestore persistence
 FIREBASE_PROJECT_ID=
 FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY=
 ```
 
-### 3. Run Locally & Verify Quality Gates
+In Vercel, configure the variable using the exact, case-sensitive name `GEMINI_API_KEY` for the environments you deploy. Configure the three Firebase variables only if persistent telemetry is needed.
+
+### 3. Run and verify locally
 
 ```bash
-npm run dev      # Start local dev server on http://localhost:3000
-npm test         # Run Vitest unit & integration suite
-npm run lint     # Run ESLint checks
-npm run build    # Verify production TypeScript & Next.js build
+npm run dev
+npm test
+npm run lint
+npm run typecheck
+npm run build
 ```
 
----
+## Project documentation
 
-## Project Documentation
-
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — System architecture, data flows, module contracts, and security/efficiency design.
-- [SPEC.md](./SPEC.md) — Scope lock, hackathon constraints, 7-criteria automated assessment checklist, and sprint plan.
-- [PROMPTS.md](./PROMPTS.md) — Complete system prompts, classifier schemas, and red-team dataset structure.
-- [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) — Live jury presentation script and Q&A guide.
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — request flow, module contracts, and security controls.
+- [SPEC.md](./SPEC.md) — scope and assessment criteria.
+- [PROMPTS.md](./PROMPTS.md) — classifier prompts and schemas.
+- [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) — presentation flow and Q&A.
