@@ -4,7 +4,7 @@
 
 Built solo from scratch for **PromptWars x HackDare** (GDG On Campus — RJIT, Gwalior).
 
-- **Live Demo:** `[INSERT_DEPLOYED_URL]`
+- **Live Demo:** (https://nullinject.vercel.app/)
 - **Author:** [SouravBhowmik-guice](https://github.com/SouravBhowmik-guice)
 - **Repository:** [github.com/SouravBhowmik-guice/NullInject](https://github.com/SouravBhowmik-guice/NullInject)
 
