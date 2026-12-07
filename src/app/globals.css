@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #07100f;
+  --foreground: #dcebe3;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -12,15 +13,133 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+*:focus-visible {
+  outline: 2px solid #54d89b;
+  outline-offset: 2px;
+}
+
+.terminalTheme {
+  min-height: 100vh;
+  background-color: #07100f;
+  color: #dcebe3;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.terminalTheme [class~="bg-slate-950"],
+.terminalTheme [class~="bg-slate-950/60"],
+.terminalTheme [class~="bg-slate-950/70"],
+.terminalTheme [class~="bg-slate-950/80"] {
+  background-color: #07100f !important;
+}
+
+.terminalTheme [class~="bg-slate-900"],
+.terminalTheme [class~="bg-slate-900/50"],
+.terminalTheme [class~="bg-slate-900/75"],
+.terminalTheme [class~="bg-slate-900/80"] {
+  background-color: #0b1715 !important;
+}
+
+.terminalTheme [class~="bg-slate-800"],
+.terminalTheme [class~="bg-slate-800/70"] {
+  background-color: #13231e !important;
+}
+
+.terminalTheme [class~="hover:bg-slate-800"]:hover,
+.terminalTheme [class~="hover:bg-slate-800/70"]:hover {
+  background-color: #13231e !important;
+}
+
+.terminalTheme [class~="bg-sky-500"] {
+  background-color: #48ce94 !important;
+}
+
+.terminalTheme [class~="bg-sky-500/10"],
+.terminalTheme [class~="bg-sky-500/15"] {
+  background-color: rgb(72 206 148 / 12%) !important;
+}
+
+.terminalTheme [class~="hover:bg-sky-400"]:hover {
+  background-color: #5dde9f !important;
+}
+
+.terminalTheme [class~="border-slate-800"],
+.terminalTheme [class~="border-slate-800/70"],
+.terminalTheme [class~="border-slate-800/80"] {
+  border-color: #1a352b !important;
+}
+
+.terminalTheme [class~="border-slate-700"],
+.terminalTheme [class~="border-slate-700/70"] {
+  border-color: #254438 !important;
+}
+
+.terminalTheme [class~="hover:border-slate-700"]:hover {
+  border-color: #254438 !important;
+}
+
+.terminalTheme [class~="border-sky-500/30"],
+.terminalTheme [class~="border-sky-500/40"],
+.terminalTheme [class~="border-sky-500/50"],
+.terminalTheme [class~="border-sky-500/60"] {
+  border-color: #348e69 !important;
+}
+
+.terminalTheme [class~="focus:border-sky-400"]:focus {
+  border-color: #54d89b !important;
+}
+
+.terminalTheme [class~="text-slate-50"],
+.terminalTheme [class~="text-slate-100"] {
+  color: #e3f0e9 !important;
+}
+
+.terminalTheme [class~="text-slate-200"] {
+  color: #c5d9ce !important;
+}
+
+.terminalTheme [class~="text-slate-300"] {
+  color: #a7c0b3 !important;
+}
+
+.terminalTheme [class~="text-slate-400"] {
+  color: #819e8f !important;
+}
+
+.terminalTheme [class~="text-slate-500"] {
+  color: #668575 !important;
+}
+
+.terminalTheme [class~="text-sky-100"],
+.terminalTheme [class~="text-sky-200"],
+.terminalTheme [class~="text-sky-300"],
+.terminalTheme [class~="text-sky-400"] {
+  color: #73e5ad !important;
+}
+
+.terminalTheme [class~="text-sky-400"] {
+  accent-color: #48ce94;
+}
+
+.terminalTheme [class~="hover:text-slate-100"]:hover {
+  color: #e3f0e9 !important;
+}
+
+.terminalTheme [class~="placeholder:text-slate-400"]::placeholder {
+  color: #819e8f !important;
+}
+
+.terminalTheme :focus-visible {
+  outline-color: #54d89b;
+}
+
+.terminalTheme ::selection {
+  background: rgb(72 206 148 / 30%);
+  color: #e3f0e9;
 }
