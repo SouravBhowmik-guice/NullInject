@@ -65,7 +65,7 @@ export function TabNav({ activeTab, onSelectTab, logCount }: TabNavProps) {
 
   return (
     <nav
-      aria-label="PromptShield workspace sections"
+      aria-label="NullInject workspace sections"
       className="border-b border-emerald-500/20 bg-[#091311]"
     >
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">

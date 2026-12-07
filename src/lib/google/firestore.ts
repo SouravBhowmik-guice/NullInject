@@ -7,24 +7,24 @@ const LOG_COLLECTION = "promptshield_logs";
 const BENCHMARK_COLLECTION = "promptshield_benchmarks";
 
 const globalForStore = globalThis as typeof globalThis & {
-  __promptShieldMemoryLogs?: ThreatLogEntry[];
-  __promptShieldMemoryBenchmarks?: BenchmarkResponse[];
-  __promptShieldFirestore?: Firestore | null;
-  __promptShieldFirestoreInitAttempted?: boolean;
+  __nullInjectMemoryLogs?: ThreatLogEntry[];
+  __nullInjectMemoryBenchmarks?: BenchmarkResponse[];
+  __nullInjectFirestore?: Firestore | null;
+  __nullInjectFirestoreInitAttempted?: boolean;
 };
 
 function getMemoryLogs(): ThreatLogEntry[] {
-  if (!globalForStore.__promptShieldMemoryLogs) {
-    globalForStore.__promptShieldMemoryLogs = [];
+  if (!globalForStore.__nullInjectMemoryLogs) {
+    globalForStore.__nullInjectMemoryLogs = [];
   }
-  return globalForStore.__promptShieldMemoryLogs;
+  return globalForStore.__nullInjectMemoryLogs;
 }
 
 function getMemoryBenchmarks(): BenchmarkResponse[] {
-  if (!globalForStore.__promptShieldMemoryBenchmarks) {
-    globalForStore.__promptShieldMemoryBenchmarks = [];
+  if (!globalForStore.__nullInjectMemoryBenchmarks) {
+    globalForStore.__nullInjectMemoryBenchmarks = [];
   }
-  return globalForStore.__promptShieldMemoryBenchmarks;
+  return globalForStore.__nullInjectMemoryBenchmarks;
 }
 
 /**
@@ -38,13 +38,13 @@ export function isFirestoreConfigured(): boolean {
 }
 
 function getFirestoreInstance(): Firestore | null {
-  if (globalForStore.__promptShieldFirestoreInitAttempted) {
-    return globalForStore.__promptShieldFirestore ?? null;
+  if (globalForStore.__nullInjectFirestoreInitAttempted) {
+    return globalForStore.__nullInjectFirestore ?? null;
   }
-  globalForStore.__promptShieldFirestoreInitAttempted = true;
+  globalForStore.__nullInjectFirestoreInitAttempted = true;
 
   if (!isFirestoreConfigured()) {
-    globalForStore.__promptShieldFirestore = null;
+    globalForStore.__nullInjectFirestore = null;
     return null;
   }
 
@@ -64,10 +64,10 @@ function getFirestoreInstance(): Firestore | null {
           });
 
     const db = getFirestore(app);
-    globalForStore.__promptShieldFirestore = db;
+    globalForStore.__nullInjectFirestore = db;
     return db;
   } catch {
-    globalForStore.__promptShieldFirestore = null;
+    globalForStore.__nullInjectFirestore = null;
     return null;
   }
 }

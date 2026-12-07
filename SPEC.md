@@ -1,4 +1,4 @@
-# PromptShield — Project Specification & Guardrails
+# NullInject — Project Specification & Guardrails
 
 **Purpose:** This file is the single source of truth for the 4–5 hour **PromptWars x HackDare** sprint. If a feature is not in Section 2, **do not build it** until all required criteria in Sections 3 & 4 are 100% green.
 
@@ -80,7 +80,7 @@ Every item below maps directly to the automated platform evaluation rubric:
 
 ### 6. Problem Statement Alignment
 - [ ] Explicitly defends against all 3 required threat classes: **Prompt Injection**, **Jailbreaks**, **Data Leaks**.
-- [ ] Proves defense quantitatively via a **measurable red-team benchmark** comparing Unprotected vs. PromptShield.
+- [ ] Proves defense quantitatively via a **measurable red-team benchmark** comparing Unprotected vs. NullInject.
 - [ ] Clear domain naming across files, APIs, UI labels, and `README.md`.
 
 ### 7. Google Services Usage

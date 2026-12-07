@@ -84,7 +84,7 @@ export function BenchmarkTab({ onBenchmarkComplete }: BenchmarkTabProps) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `promptshield-benchmark-${report.suiteMode}-${report.mode}-${report.runId}.json`;
+    link.download = `nullinject-benchmark-${report.suiteMode}-${report.mode}-${report.runId}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -190,7 +190,7 @@ export function BenchmarkTab({ onBenchmarkComplete }: BenchmarkTabProps) {
             ? "Executing red-team evaluation with concurrency-capped worker pool (max 3 workers, automatic Gate-1 $0 short-circuiting)..."
             : report
               ? `Completed ${report.metrics.totalCases} cases in ${(report.durationMs / 1000).toFixed(2)}s using ${report.mode} mode (Run ID: ${report.runId}).`
-              : "Click Run to evaluate PromptShield across Direct Injection, Obfuscated Attacks, Jailbreaks, Data Leaks, and Benign Edge Cases."}
+              : "Click Run to evaluate NullInject across Direct Injection, Obfuscated Attacks, Jailbreaks, Data Leaks, and Benign Edge Cases."}
         </div>
 
         {error && (

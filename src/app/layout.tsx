@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PromptShield — Security Firewall & Red-Team Suite for LLM Apps",
+  title: "NullInject — Security Firewall & Red-Team Suite for LLM Apps",
   description:
     "Defense-in-depth LLM firewall protecting against prompt injection, jailbreaks, and sensitive data leaks with real-time tracing and quantitative red-team benchmarking.",
 };

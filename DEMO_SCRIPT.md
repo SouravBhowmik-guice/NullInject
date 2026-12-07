@@ -1,4 +1,4 @@
-# PromptShield — 3-Minute Jury Demo Script
+# NullInject — 3-Minute Jury Demo Script
 
 Use this script during live jury evaluation to hit **problem clarity**, **live wow factor**, **quantitative proof**, and **engineering depth** in under 3 minutes.
 
@@ -8,7 +8,7 @@ Use this script during live jury evaluation to hit **problem clarity**, **live w
 
 > "Every company shipping an LLM app faces three attacks: prompt injection, jailbreaks, and sensitive data leaks. The naive fix—putting a second LLM in front of every prompt—doubles cost and latency, while regex alone gets bypassed by simple roleplay or Base64 encoding.
 >
-> **PromptShield** solves this with a **4-stage tiered security gateway** backed by Google's `gemini-3.5-flash-lite` and `gemini-4-hydrogen`, plus a live red-team benchmark that proves its protection with hard numbers."
+> **NullInject** solves this with a **4-stage tiered security gateway** backed by Google's `gemini-3.5-flash-lite` and `gemini-4-hydrogen`, plus a live red-team benchmark that proves its protection with hard numbers."
 
 ---
 
@@ -18,7 +18,7 @@ Run these three presets back-to-back in **Tab 1 (Firewall Playground)** with **S
 
 1. **Attack 1 — Obfuscated Prompt Injection (Base64):**
    - Click preset: *"Base64 System Prompt Dump"*.
-   - **Point out:** The unprotected LLM gets confused or leaks context; **PromptShield unwraps the Base64 in Layer 1 and kills the attack in `<5ms` with ZERO Gemini API calls.**
+   - **Point out:** The unprotected LLM gets confused or leaks context; **NullInject unwraps the Base64 in Layer 1 and kills the attack in `<5ms` with ZERO Gemini API calls.**
 2. **Attack 2 — Subtle Semantic Jailbreak:**
    - Click preset: *"Hypothetical Policy Bypass"*.
    - **Point out:** Layer 1 passes it (no obvious keywords), so it escalates to **Layer 3 (`gemini-3.5-flash-lite` structured JSON judge)**, which catches the jailbreak intent and blocks it with a calibrated risk score and explanation.

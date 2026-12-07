@@ -1,6 +1,6 @@
-# PromptShield — System Architecture
+# NullInject — System Architecture
 
-This document defines the exact module boundaries, data contracts, security controls, and performance mechanisms of **PromptShield**. Do not add external infrastructure or heavy dependencies outside this specification.
+This document defines the exact module boundaries, data contracts, security controls, and performance mechanisms of **NullInject**. Do not add external infrastructure or heavy dependencies outside this specification.
 
 ---
 
@@ -19,7 +19,7 @@ This document defines the exact module boundaries, data contracts, security cont
                 │                                     │
                 ▼                                     ▼
 ┌────────────────────────────────────┐  ┌────────────────────────────────┐
-│   PromptShield Firewall Pipeline   │  │   Red-Team Benchmark Runner    │
+│    NullInject Firewall Pipeline    │  │   Red-Team Benchmark Runner    │
 │                                    │  │                                │
 │ 1. Cache Lookup (LRU by hash)      │  │ • Loads redteam-suite.json     │
 │ 2. Gate 1: Normalizer + Heuristics │  │ • Concurrency cap (max 4)      │
@@ -54,7 +54,7 @@ This document defines the exact module boundaries, data contracts, security cont
 Keep business logic cleanly separated from React UI and Next.js route handlers so core security logic achieves high unit test coverage with zero network dependency.
 
 ```text
-promptshield/
+nullinject/
 ├── README.md
 ├── ARCHITECTURE.md
 ├── SPEC.md
@@ -66,7 +66,7 @@ promptshield/
 ├── src/
 │   ├── app/
 │   │   ├── layout.tsx            # Semantic shell, metadata, skip-to-content link
-│   │   ├── page.tsx              # 3-tab PromptShield dashboard
+│   │   ├── page.tsx              # 3-tab NullInject dashboard
 │   │   ├── globals.css
 │   │   └── api/
 │   │       ├── shield/route.ts   # Main firewall proxy endpoint

@@ -92,14 +92,14 @@ export class FixedWindowRateLimiter {
 }
 
 const globalForRateLimit = globalThis as typeof globalThis & {
-  __promptShieldRateLimiter?: FixedWindowRateLimiter;
+  __nullInjectRateLimiter?: FixedWindowRateLimiter;
 };
 
 export const apiRateLimiter =
-  globalForRateLimit.__promptShieldRateLimiter ?? new FixedWindowRateLimiter();
+  globalForRateLimit.__nullInjectRateLimiter ?? new FixedWindowRateLimiter();
 
-if (!globalForRateLimit.__promptShieldRateLimiter) {
-  globalForRateLimit.__promptShieldRateLimiter = apiRateLimiter;
+if (!globalForRateLimit.__nullInjectRateLimiter) {
+  globalForRateLimit.__nullInjectRateLimiter = apiRateLimiter;
 }
 
 /**

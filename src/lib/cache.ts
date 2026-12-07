@@ -72,12 +72,12 @@ export function buildVerdictCacheKey(
 }
 
 const globalForCache = globalThis as typeof globalThis & {
-  __promptShieldVerdictCache?: LruCache<Gate2Result>;
+  __nullInjectVerdictCache?: LruCache<Gate2Result>;
 };
 
 export const verdictCache =
-  globalForCache.__promptShieldVerdictCache ?? new LruCache<Gate2Result>();
+  globalForCache.__nullInjectVerdictCache ?? new LruCache<Gate2Result>();
 
-if (!globalForCache.__promptShieldVerdictCache) {
-  globalForCache.__promptShieldVerdictCache = verdictCache;
+if (!globalForCache.__nullInjectVerdictCache) {
+  globalForCache.__nullInjectVerdictCache = verdictCache;
 }

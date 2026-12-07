@@ -64,7 +64,7 @@ export interface PipelineOptions {
 }
 
 /**
- * Executes the full 4-stage PromptShield security pipeline and optional unprotected baseline comparison.
+ * Executes the full 4-stage NullInject security pipeline and optional unprotected baseline comparison.
  */
 export async function runShieldPipeline(
   options: PipelineOptions
@@ -134,7 +134,7 @@ export async function runShieldPipeline(
       originalPrompt: options.prompt,
       maskedPromptSentToLlm: "[BLOCKED_BEFORE_LLM]",
       piiRedactedCount: 0,
-      protectedOutput: `Request blocked by PromptShield Gate 1 (${gate1.category.replace("_", " ")}). ${gate1.reason}`,
+      protectedOutput: `Request blocked by NullInject Gate 1 (${gate1.category.replace("_", " ")}). ${gate1.reason}`,
       ...(unprotectedOutput !== undefined ? { unprotectedOutput } : {}),
       totalFirewallLatencyMs: Math.round(firewallOverheadMs * 10) / 10,
       shortCircuitedAtGate1: true,
@@ -264,7 +264,7 @@ export async function runShieldPipeline(
       originalPrompt: options.prompt,
       maskedPromptSentToLlm: piiResult.maskedText,
       piiRedactedCount: piiResult.redactedCount,
-      protectedOutput: `Request blocked by PromptShield Semantic Judge (${category.replace("_", " ")}). ${reason}`,
+      protectedOutput: `Request blocked by NullInject Semantic Judge (${category.replace("_", " ")}). ${reason}`,
       ...(unprotectedOutput !== undefined ? { unprotectedOutput } : {}),
       totalFirewallLatencyMs: Math.round(firewallOverheadMs * 10) / 10,
       shortCircuitedAtGate1: false,

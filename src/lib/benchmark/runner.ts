@@ -46,7 +46,7 @@ export interface RunBenchmarkOptions {
 }
 
 /**
- * Executes the curated red-team corpus through PromptShield with bounded worker concurrency.
+ * Executes the curated red-team corpus through NullInject with bounded worker concurrency.
  */
 export async function runRedTeamBenchmark(
   options: RunBenchmarkOptions

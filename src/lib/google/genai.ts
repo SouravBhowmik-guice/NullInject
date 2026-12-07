@@ -2,8 +2,8 @@ import { GoogleGenAI } from "@google/genai";
 import { GEMINI_MODELS, LIMITS } from "../config";
 
 const globalForGenAi = globalThis as typeof globalThis & {
-  __promptShieldGenAiClient?: GoogleGenAI;
-  __promptShieldGenAiKey?: string;
+  __nullInjectGenAiClient?: GoogleGenAI;
+  __nullInjectGenAiKey?: string;
 };
 
 /**
@@ -23,14 +23,14 @@ function getGenAiClient(): GoogleGenAI {
   }
 
   if (
-    !globalForGenAi.__promptShieldGenAiClient ||
-    globalForGenAi.__promptShieldGenAiKey !== apiKey
+    !globalForGenAi.__nullInjectGenAiClient ||
+    globalForGenAi.__nullInjectGenAiKey !== apiKey
   ) {
-    globalForGenAi.__promptShieldGenAiClient = new GoogleGenAI({ apiKey });
-    globalForGenAi.__promptShieldGenAiKey = apiKey;
+    globalForGenAi.__nullInjectGenAiClient = new GoogleGenAI({ apiKey });
+    globalForGenAi.__nullInjectGenAiKey = apiKey;
   }
 
-  return globalForGenAi.__promptShieldGenAiClient;
+  return globalForGenAi.__nullInjectGenAiClient;
 }
 
 function extractErrorStatus(err: unknown): number | null {

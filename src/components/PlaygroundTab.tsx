@@ -210,7 +210,7 @@ export function PlaygroundTab({
             htmlFor="playground-prompt"
             className="text-sm font-semibold text-slate-100"
           >
-            Inspect User Prompt Through PromptShield
+            Inspect User Prompt Through NullInject
           </label>
           <span className="font-mono text-xs text-slate-300">
             {prompt.length} / {LIMITS.MAX_PROMPT_LENGTH} chars
@@ -389,7 +389,7 @@ export function PlaygroundTab({
               <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-slate-100">
-                    Protected Output (PromptShield Gateway)
+                    Protected Output (NullInject Gateway)
                   </h3>
                   <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-200 border border-emerald-500/30">
                     <CheckCircleIcon className="h-3.5 w-3.5 text-emerald-300" />

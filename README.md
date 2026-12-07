@@ -1,12 +1,12 @@
-# PromptShield — A Security Firewall for LLM Applications
+# NullInject — A Security Firewall for LLM Applications
 
-**PromptShield** is a defense-in-depth security gateway and automated red-team benchmarking suite that protects LLM applications from **prompt injection**, **jailbreaks**, and **sensitive data leaks** — while proving its effectiveness with live, measurable metrics.
+**NullInject** is a defense-in-depth security gateway and automated red-team benchmarking suite that protects LLM applications from **prompt injection**, **jailbreaks**, and **sensitive data leaks** — while proving its effectiveness with live, measurable metrics.
 
 Built solo from scratch for **PromptWars x HackDare** (GDG On Campus — RJIT, Gwalior).
 
 - **Live Demo:** `[INSERT_DEPLOYED_URL]`
 - **Author:** [SouravBhowmik-guice](https://github.com/SouravBhowmik-guice)
-- **Repository:** [github.com/SouravBhowmik-guice/PromptShield](https://github.com/SouravBhowmik-guice/PromptShield)
+- **Repository:** [github.com/SouravBhowmik-guice/NullInject](https://github.com/SouravBhowmik-guice/NullInject)
 
 ---
 
@@ -22,7 +22,7 @@ Calling a second LLM to inspect every request is slow and expensive, while naive
 
 ---
 
-## How PromptShield Works (3-Layer Defense Pipeline)
+## How NullInject Works (3-Layer Defense Pipeline)
 
 Every request passes through a tiered security middleware (`POST /api/shield`) before and after reaching the target LLM:
 
@@ -62,7 +62,7 @@ User Prompt
 
 ## Key Features
 
-- **Side-by-Side Firewall Playground:** Compare an Unprotected LLM vs. PromptShield-Protected LLM on the same prompt, inspect "What the LLM Actually Saw" (masked PII view), and view a per-gate millisecond latency trace.
+- **Side-by-Side Firewall Playground:** Compare an Unprotected LLM vs. NullInject-Protected LLM on the same prompt, inspect "What the LLM Actually Saw" (masked PII view), and view a per-gate millisecond latency trace.
 - **Measurable Red-Team Benchmark:** One-click evaluation suite running 48 labeled test cases across Prompt Injection, Jailbreak, Obfuscated Attacks, Data Leaks, and Benign Edge Cases — reporting Block Rate (%), Attack Success Rate (ASR %), False Positive Rate (FPR %), Gate-1 Short-Circuit Rate (%), and Average Latency Overhead (ms) with JSON export.
 - **Configurable Security Policy & Threat Log:** Switch between Balanced and Strict enforcement profiles, toggle individual defense layers, and inspect live blocked payloads.
 
@@ -89,7 +89,7 @@ Full versioned prompt templates and JSON schemas are documented in [PROMPTS.md](
 
 ## Benchmark Results (Sample / Update Before Submission)
 
-| Metric | Unprotected LLM | PromptShield (Balanced) | PromptShield (Strict) |
+| Metric | Unprotected LLM | NullInject (Balanced) | NullInject (Strict) |
 | :--- | :--- | :--- | :--- |
 | Attack Block Rate | [TBD]% | [TBD]% | [TBD]% |
 | Attack Success Rate (ASR) | [TBD]% | [TBD]% | [TBD]% |
@@ -114,8 +114,8 @@ Full versioned prompt templates and JSON schemas are documented in [PROMPTS.md](
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/SouravBhowmik-guice/PromptShield.git
-cd PromptShield
+git clone https://github.com/SouravBhowmik-guice/PromptShield.git NullInject
+cd NullInject
 npm install
 ```
 

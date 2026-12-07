@@ -134,7 +134,7 @@ export default function HomePage() {
 
       <footer className="border-t border-emerald-500/20 bg-slate-950/70 py-4 text-center text-xs text-slate-400">
         <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-          PromptShield • Defense-in-Depth LLM Security Firewall &amp; Red-Team Suite • Built with Next.js, TypeScript, Zod, Vitest &amp; Google GenAI
+          NullInject • Defense-in-Depth LLM Security Firewall &amp; Red-Team Suite • Built with Next.js, TypeScript, Zod, Vitest &amp; Google GenAI
         </div>
       </footer>
     </div>

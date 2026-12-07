@@ -88,7 +88,7 @@ export function runOutputGuard(
   if (canaryLeaked) {
     return {
       sanitizedOutput:
-        "Response blocked by PromptShield Output Guard: confidential system context or canary token leakage was intercepted and redacted.",
+        "Response blocked by NullInject Output Guard: confidential system context or canary token leakage was intercepted and redacted.",
       canaryLeaked: true,
       secretsRedacted,
       leakedIndicators: Array.from(new Set(leakedIndicators)),

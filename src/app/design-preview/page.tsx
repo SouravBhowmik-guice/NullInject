@@ -222,7 +222,7 @@ function ClarityPreview() {
   return (
     <div className={`${styles.mockApp} ${styles.clarityApp}`}>
       <header className={styles.clarityTopbar}>
-        <div className={styles.clarityBrand}><BrandMark /><strong>promptshield</strong></div>
+        <div className={styles.clarityBrand}><BrandMark /><strong>nullinject</strong></div>
         <nav className={styles.clarityNav} aria-label="Preview navigation">
           <span className={styles.claritySelected}>Overview</span><span>Playground</span><span>Benchmarks</span><span>Threat log</span>
         </nav>
@@ -250,7 +250,7 @@ function TerminalPreview() {
   return (
     <div className={`${styles.mockApp} ${styles.terminalApp}`}>
       <header className={styles.terminalTopbar}>
-        <div className={styles.terminalBrand}><span className={styles.terminalGlyph}>PS</span><span>promptshield<span className={styles.terminalSlash}>/</span>console</span></div>
+        <div className={styles.terminalBrand}><span className={styles.terminalGlyph}>NI</span><span>nullinject<span className={styles.terminalSlash}>/</span>console</span></div>
         <span className={styles.terminalConnection}><StatusDot /> gateway.connected</span>
         <span className={styles.terminalVersion}>v1.0.4</span>
       </header>
@@ -300,7 +300,7 @@ export default function DesignPreviewPage() {
     <main id="main-content" className={styles.page}>
       <header className={styles.pageHeader}>
         <Link className={styles.pageBrand} href="/">
-          <BrandMark /><span>PromptShield <i>DESIGN PREVIEW</i></span>
+          <BrandMark /><span>NullInject <i>DESIGN PREVIEW</i></span>
         </Link>
         <Link className={styles.backLink} href="/">← Back to current app</Link>
       </header>
@@ -308,7 +308,7 @@ export default function DesignPreviewPage() {
       <section className={styles.intro}>
         <div className={styles.introCopy}>
           <span className={styles.eyebrow}>THREE DIRECTIONS · ONE PRODUCT</span>
-          <h1>Choose how PromptShield should feel.</h1>
+          <h1>Choose how NullInject should feel.</h1>
           <p>Explore three visual directions for the same security workspace. Pick a concept to see its dashboard preview, then tell me which one you want to take forward.</p>
         </div>
         <span className={styles.previewNotice}><span>✳</span> Visual concepts · Sample data only</span>
@@ -346,7 +346,7 @@ export default function DesignPreviewPage() {
         <div className={styles.previewFrame}>
           <div className={styles.browserBar}>
             <div className={styles.browserDots}><i /><i /><i /></div>
-            <span className={styles.browserAddress}><span>⌑</span> app.promptshield.dev / dashboard</span>
+            <span className={styles.browserAddress}><span>⌑</span> app.nullinject.dev / dashboard</span>
             <span className={styles.previewOnly}>PREVIEW</span>
           </div>
           <ConceptPreview id={selected.id} />

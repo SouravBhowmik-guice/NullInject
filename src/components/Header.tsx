@@ -24,7 +24,7 @@ export function Header({
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="font-mono text-base font-semibold tracking-tight text-slate-50">
-                promptshield<span className="text-emerald-300">/console</span>
+                nullinject<span className="text-emerald-300">/console</span>
               </h1>
               <span className="rounded border border-emerald-500/30 bg-emerald-500/5 px-2 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider text-emerald-300">
                 Security gateway
